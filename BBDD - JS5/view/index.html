@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestión de Alumnos</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #eef2ff;
+      --bg-accent: linear-gradient(180deg, #dbeafe 0%, #eef2ff 35%, #f8fafc 100%);
+      --text: #0f172a;
+      --muted: #475569;
+      --card: rgba(255, 255, 255, 0.92);
+      --card-solid: #ffffff;
+      --border: rgba(148, 163, 184, 0.28);
+      --primary: #2563eb;
+      --primary-strong: #1d4ed8;
+      --primary-soft: rgba(37, 99, 235, 0.12);
+      --success: #059669;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --shadow: 0 18px 45px rgba(15, 23, 42, 0.12);
+      --shadow-soft: 0 12px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    body.dark-mode {
+      color-scheme: dark;
+      --bg: #020617;
+      --bg-accent: radial-gradient(circle at top, #172554 0%, #0f172a 30%, #020617 100%);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --card: rgba(15, 23, 42, 0.84);
+      --card-solid: #0f172a;
+      --border: rgba(148, 163, 184, 0.18);
+      --primary: #60a5fa;
+      --primary-strong: #93c5fd;
+      --primary-soft: rgba(96, 165, 250, 0.18);
+      --success: #34d399;
+      --danger: #f87171;
+      --warning: #fbbf24;
+      --shadow: 0 18px 45px rgba(2, 6, 23, 0.5);
+      --shadow-soft: 0 14px 32px rgba(2, 6, 23, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: var(--bg-accent);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background .3s ease, color .3s ease;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .page-shell {
+      width: min(1120px, calc(100% - 2rem));
+      margin: 0 auto;
+      padding: 1.2rem 0 3rem;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-strong), var(--primary));
+      color: white;
+      border-radius: 28px;
+      padding: 1.4rem clamp(1rem, 3vw, 2rem);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      box-shadow: var(--shadow);
+      margin-top: .6rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.18);
+      font-size: 2rem;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      flex-shrink: 0;
+    }
+
+    .brand-copy h1 {
+      font-size: clamp(1.5rem, 2vw, 2rem);
+      margin-bottom: .35rem;
+    }
+
+    .brand-copy p {
+      color: rgba(255, 255, 255, 0.88);
+      max-width: 58ch;
+      line-height: 1.5;
+      font-size: .95rem;
+    }
+
+    .theme-toggle {
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.16);
+      color: white;
+      padding: .8rem 1rem;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .6rem;
+      min-width: 145px;
+      transition: transform .2s ease, background .2s ease;
+      backdrop-filter: blur(6px);
+    }
+
+    .theme-toggle:hover {
+      transform: translateY(-1px);
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    main {
+      margin-top: 1.4rem;
+      display: grid;
+      gap: 1.4rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: clamp(1rem, 2.2vw, 1.6rem);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(18px);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      color: var(--primary);
+      margin-bottom: .3rem;
+    }
+
+    .card p {
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: .95rem;
+    }
+
+    .pill {
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: .55rem .85rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: .82rem;
+      white-space: nowrap;
+    }
+
+    form {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: .45rem;
+    }
+
+    .field label {
+      font-size: .9rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .field input {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      background: var(--card-solid);
+      color: var(--text);
+      border-radius: 14px;
+      padding: .85rem 1rem;
+      outline: none;
+      transition: border .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+
+    .field input::placeholder {
+      color: #94a3b8;
+    }
+
+    .field input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px var(--primary-soft);
+    }
+
+    .helper-text {
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .helper-text strong {
+      color: var(--primary);
+    }
+
+    .form-actions,
+    .acciones {
+      display: flex;
+      gap: .75rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: .85rem 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .16s ease, opacity .16s ease, filter .16s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .45rem;
+    }
+
+    .btn:hover {
+      filter: brightness(1.03);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-cancel {
+      background: rgba(148, 163, 184, 0.18);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-warning {
+      background: rgba(217, 119, 6, 0.14);
+      color: var(--warning);
+      border: 1px solid rgba(217, 119, 6, 0.18);
+      padding: .65rem .95rem;
+    }
+
+    .btn-danger {
+      background: rgba(220, 38, 38, 0.12);
+      color: var(--danger);
+      border: 1px solid rgba(220, 38, 38, 0.16);
+      padding: .65rem .95rem;
+    }
+
+    .tabla-wrapper {
+      width: 100%;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    thead th {
+      text-align: left;
+      color: var(--primary);
+      font-size: .8rem;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      padding: .85rem 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody td {
+      padding: 1rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tbody tr:hover td {
+      background: rgba(148, 163, 184, 0.06);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .badge-id {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 2.3rem;
+      padding: .35rem .7rem;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    .estado {
+      text-align: center;
+      padding: 2.3rem 1rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    #toast,
+    #btn-top {
+      position: fixed;
+      right: 1rem;
+      z-index: 1000;
+      transition: opacity .28s ease, transform .28s ease;
+    }
+
+    #toast {
+      bottom: 1rem;
+      padding: .9rem 1.2rem;
+      border-radius: 16px;
+      color: white;
+      font-weight: 700;
+      box-shadow: var(--shadow);
+      transform: translateY(120px);
+      opacity: 0;
+      max-width: min(90vw, 360px);
+    }
+
+    #toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    #toast.ok {
+      background: var(--success);
+    }
+
+    #toast.err {
+      background: var(--danger);
+    }
+
+    #btn-top {
+      bottom: 5.3rem;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--card-solid);
+      color: var(--primary);
+      box-shadow: var(--shadow-soft);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 1.25rem;
+      opacity: 0;
+      transform: translateY(20px);
+      pointer-events: none;
+    }
+
+    #btn-top.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    @media (max-width: 860px) {
+      .form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+      .page-shell {
+        width: min(100%, calc(100% - 1rem));
+        padding-top: .5rem;
+      }
+
+      header {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: left;
+      }
+
+      .theme-toggle {
+        width: 100%;
+      }
+
+      table,
+      tbody,
+      tr,
+      td {
+        display: block;
+        width: 100%;
+      }
+
+      thead {
+        display: none;
+      }
+
+      tbody {
+        display: grid;
+        gap: .9rem;
+      }
+
+      tbody tr {
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        overflow: hidden;
+        background: rgba(148, 163, 184, 0.05);
+      }
+
+      tbody td {
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      tbody td:last-child {
+        border-bottom: none;
+      }
+
+      tbody td::before {
+        content: attr(data-label);
+        color: var(--muted);
+        font-size: .78rem;
+        text-transform: uppercase;
+        letter-spacing: .06em;
+        font-weight: 700;
+      }
+
+      .acciones {
+        width: 100%;
+        justify-content: flex-end;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .brand {
+        align-items: flex-start;
+      }
+
+      .brand-badge {
+        width: 54px;
+        height: 54px;
+        border-radius: 16px;
+        font-size: 1.7rem;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .card-header {
+        flex-direction: column;
+      }
+
+      .form-actions .btn,
+      .acciones .btn {
+        width: 100%;
+      }
+
+      tbody td {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .acciones {
+        justify-content: stretch;
+      }
+
+      #toast,
+      #btn-top {
+        right: .75rem;
+      }
+
+      #toast {
+        left: .75rem;
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <header id="top">
+      <div class="brand">
+        <div class="brand-badge">🎓</div>
+        <div class="brand-copy">
+          <h1>Gestión de Alumnos</h1>
+          <p>Registro moderno y responsivo con validación para evitar alumnos repetidos por nombre y apellido.</p>
+        </div>
+      </div>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Cambiar tema">
+        <span id="theme-icon">🌙</span>
+        <span id="theme-label">Modo oscuro</span>
+      </button>
+    </header>
+
+    <main>
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 id="form-titulo">➕ Agregar alumno</h2>
+            <p>Cargá los datos del alumno. El sistema no deja guardar dos registros con el mismo nombre y apellido.</p>
+          </div>
+          <span class="pill">Responsive</span>
+        </div>
+
+        <form id="alumno-form">
+          <div class="form-grid">
+            <div class="field">
+              <label for="nombre">Nombre</label>
+              <input type="text" id="nombre" placeholder="Ej: Lucía" autocomplete="given-name" />
+            </div>
+            <div class="field">
+              <label for="apellido">Apellido</label>
+              <input type="text" id="apellido" placeholder="Ej: García" autocomplete="family-name" />
+            </div>
+            <div class="field">
+              <label for="edad">Edad</label>
+              <input type="number" id="edad" placeholder="20" min="1" max="99" inputmode="numeric" />
+            </div>
+          </div>
+
+          <p class="helper-text">Se valida localmente y también desde la API para que no se repitan <strong>nombre + apellido</strong>.</p>
+
+          <div class="form-actions">
+            <button class="btn btn-primary" id="btn-agregar" type="submit">Guardar</button>
+            <button class="btn btn-cancel" id="btn-cancelar" type="button" style="display:none">Cancelar</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2>📋 Lista de alumnos</h2>
+            <p>En pantallas chicas la tabla se adapta a tarjetas para que siga siendo cómoda de usar.</p>
+          </div>
+          <span class="pill" id="cantidad-alumnos">0 alumnos</span>
+        </div>
+
+        <div class="tabla-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Nombre</th>
+                <th>Apellido</th>
+                <th>Edad</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-body">
+              <tr><td colspan="5" class="estado">Cargando...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <button id="btn-top" type="button" aria-label="Volver al inicio">↑</button>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const API = 'http://localhost:3000/alumnos';
+    const STORAGE_THEME = 'gestion-alumnos-theme';
+    let editandoId = null;
+    let alumnosCache = [];
+
+    const refs = {
+      form: document.getElementById('alumno-form'),
+      formTitulo: document.getElementById('form-titulo'),
+      nombre: document.getElementById('nombre'),
+      apellido: document.getElementById('apellido'),
+      edad: document.getElementById('edad'),
+      tablaBody: document.getElementById('tabla-body'),
+      btnCancelar: document.getElementById('btn-cancelar'),
+      cantidad: document.getElementById('cantidad-alumnos'),
+      toast: document.getElementById('toast'),
+      btnTop: document.getElementById('btn-top'),
+      themeToggle: document.getElementById('theme-toggle'),
+      themeIcon: document.getElementById('theme-icon'),
+      themeLabel: document.getElementById('theme-label')
+    };
+
+    function normalizarTexto(valor = '') {
+      return valor.trim().replace(/\s+/g, ' ').toLowerCase();
+    }
+
+    function escaparHTML(valor = '') {
+      return String(valor)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function actualizarContador() {
+      refs.cantidad.textContent = `${alumnosCache.length} alumno${alumnosCache.length === 1 ? '' : 's'}`;
+    }
+
+    function renderTabla() {
+      actualizarContador();
+
+      if (!alumnosCache.length) {
+        refs.tablaBody.innerHTML = '<tr><td colspan="5" class="estado">No hay alumnos cargados.</td></tr>';
+        return;
+      }
+
+      refs.tablaBody.innerHTML = alumnosCache.map(alumno => `
+        <tr>
+          <td data-label="ID"><span class="badge-id">${alumno.id}</span></td>
+          <td data-label="Nombre">${escaparHTML(alumno.nombre)}</td>
+          <td data-label="Apellido">${escaparHTML(alumno.apellido)}</td>
+          <td data-label="Edad">${alumno.edad} años</td>
+          <td data-label="Acciones">
+            <div class="acciones">
+              <button class="btn btn-warning" type="button" data-action="editar" data-id="${alumno.id}">✏️ Editar</button>
+              <button class="btn btn-danger" type="button" data-action="eliminar" data-id="${alumno.id}">🗑️ Eliminar</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function obtenerError(res) {
+      try {
+        const data = await res.json();
+        return data.error || 'Ocurrió un error inesperado';
+      } catch {
+        return 'Ocurrió un error inesperado';
+      }
+    }
+
+    function existeDuplicado(nombre, apellido, idActual = null) {
+      const clave = `${normalizarTexto(nombre)}|${normalizarTexto(apellido)}`;
+
+      return alumnosCache.some(alumno => {
+        const mismaClave = `${normalizarTexto(alumno.nombre)}|${normalizarTexto(alumno.apellido)}` === clave;
+        return mismaClave && alumno.id !== idActual;
+      });
+    }
+
+    async function cargarAlumnos() {
+      refs.tablaBody.innerHTML = '<tr><td colspan="5" class="estado">Cargando...</td></tr>';
+
+      try {
+        const res = await fetch(API);
+        if (!res.ok) throw new Error('No se pudo obtener la lista');
+
+        alumnosCache = await res.json();
+        renderTabla();
+      } catch (error) {
+        refs.tablaBody.innerHTML = '<tr><td colspan="5" class="estado" style="color:#ef4444">❌ No se pudo conectar con la API. Verificá si el servidor está corriendo.</td></tr>';
+      }
+    }
+
+    async function guardarAlumno() {
+      const nombre = refs.nombre.value.trim().replace(/\s+/g, ' ');
+      const apellido = refs.apellido.value.trim().replace(/\s+/g, ' ');
+      const edad = Number.parseInt(refs.edad.value, 10);
+
+      if (!nombre || !apellido || Number.isNaN(edad)) {
+        mostrarToast('Completá todos los campos', 'err');
+        return;
+      }
+
+      if (edad < 1 || edad > 99) {
+        mostrarToast('La edad debe estar entre 1 y 99 años', 'err');
+        return;
+      }
+
+      if (existeDuplicado(nombre, apellido, editandoId)) {
+        mostrarToast('Ese alumno ya está cargado', 'err');
+        return;
+      }
+
+      const body = JSON.stringify({ nombre, apellido, edad });
+      const headers = { 'Content-Type': 'application/json' };
+      const url = editandoId ? `${API}/${editandoId}` : API;
+      const method = editandoId ? 'PUT' : 'POST';
+
+      try {
+        const res = await fetch(url, { method, headers, body });
+
+        if (!res.ok) {
+          throw new Error(await obtenerError(res));
+        }
+
+        mostrarToast(editandoId ? 'Alumno actualizado ✅' : 'Alumno agregado ✅', 'ok');
+        limpiarForm();
+        await cargarAlumnos();
+      } catch (error) {
+        mostrarToast(error.message || 'Error al guardar', 'err');
+      }
+    }
+
+    function editarAlumno(id) {
+      const alumno = alumnosCache.find(item => item.id === id);
+      if (!alumno) return;
+
+      editandoId = id;
+      refs.nombre.value = alumno.nombre;
+      refs.apellido.value = alumno.apellido;
+      refs.edad.value = alumno.edad;
+      refs.formTitulo.textContent = `✏️ Editando alumno #${id}`;
+      refs.btnCancelar.style.display = 'inline-flex';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function limpiarForm() {
+      editandoId = null;
+      refs.form.reset();
+      refs.formTitulo.textContent = '➕ Agregar alumno';
+      refs.btnCancelar.style.display = 'none';
+    }
+
+    async function eliminarAlumno(id) {
+      if (!confirm(`¿Eliminar al alumno #${id}?`)) return;
+
+      try {
+        const res = await fetch(`${API}/${id}`, { method: 'DELETE' });
+        if (!res.ok) {
+          throw new Error(await obtenerError(res));
+        }
+
+        mostrarToast('Alumno eliminado 🗑️', 'ok');
+        if (editandoId === id) limpiarForm();
+        await cargarAlumnos();
+      } catch (error) {
+        mostrarToast(error.message || 'Error al eliminar', 'err');
+      }
+    }
+
+    function mostrarToast(mensaje, tipo) {
+      refs.toast.textContent = mensaje;
+      refs.toast.className = `show ${tipo}`;
+      clearTimeout(mostrarToast.timer);
+      mostrarToast.timer = setTimeout(() => {
+        refs.toast.className = '';
+      }, 2800);
+    }
+
+    function aplicarTema(tema) {
+      const oscuro = tema === 'dark';
+      document.body.classList.toggle('dark-mode', oscuro);
+      refs.themeIcon.textContent = oscuro ? '☀️' : '🌙';
+      refs.themeLabel.textContent = oscuro ? 'Modo claro' : 'Modo oscuro';
+      refs.themeToggle.setAttribute('aria-pressed', String(oscuro));
+      localStorage.setItem(STORAGE_THEME, tema);
+    }
+
+    function alternarTema() {
+      aplicarTema(document.body.classList.contains('dark-mode') ? 'light' : 'dark');
+    }
+
+    function cargarTemaInicial() {
+      const temaGuardado = localStorage.getItem(STORAGE_THEME);
+      if (temaGuardado) {
+        aplicarTema(temaGuardado);
+        return;
+      }
+
+      const prefiereOscuro = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      aplicarTema(prefiereOscuro ? 'dark' : 'light');
+    }
+
+    function actualizarBotonSubir() {
+      refs.btnTop.classList.toggle('visible', window.scrollY > 320);
+    }
+
+    function manejarAccionesTabla(event) {
+      const button = event.target.closest('button[data-action]');
+      if (!button) return;
+
+      const id = Number.parseInt(button.dataset.id, 10);
+      if (button.dataset.action === 'editar') editarAlumno(id);
+      if (button.dataset.action === 'eliminar') eliminarAlumno(id);
+    }
+
+    refs.form.addEventListener('submit', event => {
+      event.preventDefault();
+      guardarAlumno();
+    });
+
+    refs.btnCancelar.addEventListener('click', limpiarForm);
+    refs.tablaBody.addEventListener('click', manejarAccionesTabla);
+    refs.themeToggle.addEventListener('click', alternarTema);
+    refs.btnTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    window.addEventListener('scroll', actualizarBotonSubir);
+
+    cargarTemaInicial();
+    actualizarBotonSubir();
+    cargarAlumnos();
+  </script>
+</body>
+</html>
